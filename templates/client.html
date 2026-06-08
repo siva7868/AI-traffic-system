@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Flow-Sync AI — Client Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --white:#fff;--off:#f7f8fa;--border:#e4e7ec;--border2:#d0d5dd;
+  --text:#101828;--text2:#475467;--text3:#98a2b3;
+  --accent:#1d6aff;--accent-light:#eff4ff;
+  --green:#039855;--green-light:#ecfdf3;--green-border:#a9efc5;
+  --red:#d92d20;--red-light:#fff1f0;--red-border:#fecdc9;
+  --orange:#b54708;--orange-light:#fffaeb;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 24px -4px rgba(16,24,40,.1),0 4px 8px rgba(16,24,40,.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* NAV */
+nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-shrink:0}
+.nav-left{display:flex;align-items:center;gap:10px}
+.nav-logo{width:30px;height:30px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.78rem}
+.nav-name{font-family:'DM Serif Display',serif;font-size:1.05rem}
+.nav-tag{padding:3px 10px;background:var(--accent-light);border:1px solid #c7d7fe;border-radius:20px;font-size:.72rem;font-weight:500;color:var(--accent)}
+.nav-back{padding:7px 14px;border-radius:7px;font-family:inherit;font-size:.8rem;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--white);color:var(--text2);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+.nav-back:hover{background:var(--off)}
+
+/* PAGE */
+.page{max-width:1040px;margin:0 auto;padding:36px 24px 60px;width:100%}
+.page-header{margin-bottom:28px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-title{font-family:'DM Serif Display',serif;font-size:1.75rem;color:var(--text)}
+.page-desc{font-size:.875rem;color:var(--text2);margin-top:4px}
+
+/* CONTROLS */
+.controls{display:flex;align-items:center;gap:10px}
+.run-btn{padding:10px 22px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px}
+.run-btn:hover{background:#1558d6}
+.run-btn.live{background:#039855}
+.run-btn.live:hover{background:#027a48}
+.status-pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:.75rem;font-weight:500}
+.pill-live{background:var(--green-light);border:1px solid var(--green-border);color:var(--green)}
+.pill-idle{background:var(--off);border:1px solid var(--border);color:var(--text2)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* GLOBAL SUMMARY */
+.summary-strip{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:var(--shadow)}
+.summary-item{text-align:center}
+.summary-val{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text);line-height:1}
+.summary-label{font-size:.72rem;color:var(--text2);margin-top:3px;font-weight:500}
+.summary-divider{width:1px;height:36px;background:var(--border)}
+.density-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:.78rem;font-weight:500}
+.density-low   {background:var(--green-light);border:1px solid var(--green-border);color:var(--green)}
+.density-moderate{background:var(--orange-light);border:1px solid #fec84b;color:var(--orange)}
+.density-high  {background:var(--red-light);border:1px solid var(--red-border);color:var(--red)}
+
+/* ROUTE SECTION */
+.route-section{margin-bottom:32px}
+.route-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.route-section-title{font-size:1rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.route-primary-badge{padding:2px 8px;background:var(--accent-light);border:1px solid #c7d7fe;border-radius:20px;font-size:.7rem;color:var(--accent);font-weight:500}
+.route-density{font-size:.8rem;color:var(--text2)}
+
+/* ASSIGNMENT GRID */
+.assign-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.assign-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:box-shadow .15s}
+.assign-card:hover{box-shadow:var(--shadow-lg)}
+.assign-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.assign-card.emergency::before{background:#d92d20}
+.assign-card.logistics::before{background:#f79009}
+.assign-card.transport::before{background:#1d6aff}
+.assign-card.personal::before{background:#039855}
+.assign-icon{font-size:1.4rem;margin-bottom:8px}
+.assign-cat{font-size:.72rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.assign-route{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--text);line-height:1.1;margin-bottom:3px}
+.assign-sub{font-size:.75rem;color:var(--text2)}
+.route-tag{display:inline-flex;align-items:center;margin-top:8px;padding:3px 9px;border-radius:20px;font-size:.7rem;font-weight:500}
+.tag-primary{background:var(--green-light);border:1px solid var(--green-border);color:var(--green)}
+.tag-alt{background:var(--red-light);border:1px solid var(--red-border);color:var(--red)}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 24px;color:var(--text2)}
+.empty-icon{font-size:2.5rem;margin-bottom:12px}
+.empty-title{font-size:1rem;font-weight:600;color:var(--text);margin-bottom:6px}
+.empty-sub{font-size:.875rem;color:var(--text2)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <div class="nav-logo">FS</div>
+    <div class="nav-name">Flow-Sync AI</div>
+    <span class="nav-tag">Client Portal</span>
+  </div>
+  <a class="nav-back" href="/">← Command Center</a>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Route Assignments</h1>
+      <p class="page-desc">Live route allocation based on real-time traffic density across all monitored corridors.</p>
+    </div>
+    <div class="controls">
+      <div class="status-pill pill-idle" id="status-pill">Idle</div>
+      <button class="run-btn" id="run-btn" onclick="toggleLive()">▶ Run Analysis</button>
+    </div>
+  </div>
+
+  <!-- GLOBAL SUMMARY -->
+  <div class="summary-strip" id="summary-strip" style="display:none">
+    <div class="summary-item">
+      <div class="summary-val" id="s-total">0</div>
+      <div class="summary-label">Total Vehicles</div>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-item">
+      <div class="summary-val" id="s-routes">0</div>
+      <div class="summary-label">Active Routes</div>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-item">
+      <div id="s-density" class="density-badge density-low">Low</div>
+      <div class="summary-label" style="margin-top:6px">Overall Density</div>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-item">
+      <div class="summary-val" id="s-primary">0</div>
+      <div class="summary-label">Primary Routes Active</div>
+    </div>
+  </div>
+
+  <!-- ROUTE SECTIONS -->
+  <div id="routes-container">
+    <div class="empty" id="empty-state">
+      <div class="empty-icon">🚦</div>
+      <div class="empty-title">No analysis running</div>
+      <div class="empty-sub">Click "Run Analysis" to start live route monitoring</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let liveInterval = null;
+let isLive = false;
+
+function toggleLive() {
+  if (isLive) {
+    clearInterval(liveInterval);
+    liveInterval = null;
+    isLive = false;
+    document.getElementById('run-btn').textContent = '▶ Run Analysis';
+    document.getElementById('run-btn').classList.remove('live');
+    document.getElementById('status-pill').className = 'status-pill pill-idle';
+    document.getElementById('status-pill').textContent = 'Idle';
+  } else {
+    isLive = true;
+    document.getElementById('run-btn').innerHTML = '⏹ Stop';
+    document.getElementById('run-btn').classList.add('live');
+    document.getElementById('status-pill').className = 'status-pill pill-live';
+    document.getElementById('status-pill').innerHTML = '<span class="live-dot"></span>Live';
+    fetchAndRender();
+    liveInterval = setInterval(fetchAndRender, 1200);
+  }
+}
+
+async function fetchAndRender() {
+  try {
+    const res  = await fetch('/stats');
+    const data = await res.json();
+
+    if (!data.feeds || !data.feeds.length) return;
+
+    // Show summary
+    document.getElementById('summary-strip').style.display = 'flex';
+    document.getElementById('empty-state').style.display   = 'none';
+    document.getElementById('s-total').textContent  = data.global_total;
+    document.getElementById('s-routes').textContent = data.feeds.length;
+    const dens = document.getElementById('s-density');
+    dens.textContent = data.global_density;
+    dens.className   = `density-badge density-${data.global_density.toLowerCase()}`;
+    const primaries = data.feeds.filter(f => f.is_primary).length;
+    document.getElementById('s-primary').textContent = primaries;
+
+    renderRoutes(data.feeds);
+  } catch(e) {}
+}
+
+function renderRoutes(feeds) {
+  const container = document.getElementById('routes-container');
+  container.innerHTML = feeds.map(feed => `
+    <div class="route-section">
+      <div class="route-section-header">
+        <div class="route-section-title">
+          ${feed.route_name}
+          ${feed.is_primary ? '<span class="route-primary-badge">Primary Route</span>' : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="density-badge density-${feed.density.toLowerCase()}">${feed.density}</span>
+          <span class="route-density">${feed.total} vehicles · ${feed.label}</span>
+        </div>
+      </div>
+      <div class="assign-grid">
+        ${renderCard(feed, 'emergency',  '🚨', 'Emergency')}
+        ${renderCard(feed, 'transport',  '🚌', 'Public Transport')}
+        ${renderCard(feed, 'logistics',  '🚚', 'Logistics')}
+        ${renderCard(feed, 'personal',   '🚗', 'Private Vehicles')}
+      </div>
+    </div>`).join('');
+}
+
+function renderCard(feed, key, icon, label) {
+  const assigned = (feed.routes && feed.routes[key]) || '—';
+  const isPrimary = assigned === feed.route_name;
+  const tagClass  = isPrimary ? 'tag-primary' : 'tag-alt';
+  const tagText   = isPrimary ? '▲ Primary Corridor' : '▶ Alternate Corridor';
+  return `
+    <div class="assign-card ${key}">
+      <div class="assign-icon">${icon}</div>
+      <div class="assign-cat">${label}</div>
+      <div class="assign-route">${assigned}</div>
+      <div class="assign-sub">Assigned corridor</div>
+      <div class="route-tag ${tagClass}">${tagText}</div>
+    </div>`;
+}
+</script>
+</body>
+</html>

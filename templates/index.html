@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Flow-Sync AI — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --white:#fff;--off:#f7f8fa;--off2:#f0f2f5;--border:#e4e7ec;--border2:#d0d5dd;
+  --text:#101828;--text2:#475467;--text3:#98a2b3;
+  --accent:#1d6aff;--accent-light:#eff4ff;
+  --green:#039855;--green-light:#ecfdf3;--green-border:#a9efc5;
+  --red:#d92d20;--red-light:#fff1f0;
+  --orange:#b54708;--orange-light:#fffaeb;
+  --yellow:#b45309;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06);
+  --shadow-md:0 4px 8px -2px rgba(16,24,40,.1),0 2px 4px -2px rgba(16,24,40,.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* NAV */
+nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;flex-shrink:0}
+.nav-left{display:flex;align-items:center;gap:10px}
+.nav-logo{width:30px;height:30px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.78rem}
+.nav-name{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-pill{display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--green-light);border:1px solid var(--green-border);border-radius:20px;font-size:.75rem;font-weight:500;color:var(--green)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.nav-btn{padding:7px 14px;border-radius:7px;font-family:inherit;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid var(--border2);background:var(--white);color:var(--text2);display:flex;align-items:center;gap:6px}
+.nav-btn:hover{background:var(--off);border-color:var(--border2)}
+.nav-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav-btn.primary:hover{background:#1558d6}
+
+/* LAYOUT */
+.layout{display:flex;flex:1;min-height:0}
+.sidebar{width:260px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.main{flex:1;overflow-y:auto;padding:20px}
+
+/* SIDEBAR */
+.sidebar-section{padding:16px}
+.sidebar-label{font-size:.7rem;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.stat-card{padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;background:var(--white)}
+.stat-cat{font-size:.72rem;font-weight:500;color:var(--text2);display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.cat-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.stat-count{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text);line-height:1}
+.stat-bar-wrap{margin-top:8px;height:3px;background:var(--off2);border-radius:2px;overflow:hidden}
+.stat-bar{height:100%;width:0;border-radius:2px;transition:width .5s ease}
+
+.sidebar-divider{height:1px;background:var(--border);margin:4px 0}
+.total-row{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:var(--off)}
+.total-label{font-size:.78rem;font-weight:500;color:var(--text2)}
+.total-value{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--text)}
+
+/* DENSITY BADGE */
+.density-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:500}
+.density-low{background:var(--green-light);color:var(--green);border:1px solid var(--green-border)}
+.density-moderate{background:var(--orange-light);color:var(--orange);border:1px solid #fec84b}
+.density-high{background:var(--red-light);color:var(--red);border:1px solid #fecdc9}
+
+/* GRID HEADER */
+.grid-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.grid-title{font-size:.9375rem;font-weight:600;color:var(--text)}
+.page-nav{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text2)}
+.page-btn{width:30px;height:30px;border:1px solid var(--border2);border-radius:6px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .15s}
+.page-btn:hover:not(:disabled){background:var(--off);border-color:var(--border2)}
+.page-btn:disabled{opacity:.35;cursor:default}
+
+/* FEED GRID */
+.feed-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:900px){.feed-grid{grid-template-columns:1fr}}
+
+.feed-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.feed-card-header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--white)}
+.feed-card-title{font-size:.8375rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px}
+.conn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.conn-ok{background:var(--green)}
+.conn-err{background:var(--red);animation:blink 1s infinite}
+.feed-card-meta{font-size:.72rem;color:var(--text2)}
+.feed-video{width:100%;aspect-ratio:16/9;background:#000;display:block;object-fit:cover}
+.feed-card-footer{padding:8px 14px;background:var(--off);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.feed-counts{display:flex;gap:10px}
+.feed-count-item{display:flex;align-items:center;gap:4px;font-size:.72rem;color:var(--text2)}
+.feed-count-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.feed-count-val{font-weight:600;color:var(--text)}
+
+/* SETTINGS DRAWER */
+.drawer-overlay{position:fixed;inset:0;background:rgba(16,24,40,.3);z-index:300;display:none;opacity:0;transition:opacity .2s}
+.drawer-overlay.open{display:block;opacity:1}
+.drawer{position:fixed;top:0;right:-440px;width:420px;height:100vh;background:var(--white);border-left:1px solid var(--border);z-index:301;overflow-y:auto;transition:right .25s ease;display:flex;flex-direction:column;box-shadow:var(--shadow-md)}
+.drawer.open{right:0}
+.drawer-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.drawer-title{font-size:1rem;font-weight:600;color:var(--text)}
+.drawer-close{width:32px;height:32px;border:none;background:transparent;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--text2);transition:all .15s}
+.drawer-close:hover{background:var(--off)}
+.drawer-body{padding:24px;flex:1;overflow-y:auto}
+.drawer-section{margin-bottom:28px}
+.drawer-section-title{font-size:.8rem;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:.875rem;font-weight:500;color:var(--text)}
+.setting-sub{font-size:.75rem;color:var(--text2);margin-top:2px}
+.setting-input{width:90px;padding:6px 10px;border:1px solid var(--border2);border-radius:6px;font-family:inherit;font-size:.875rem;text-align:right;outline:none;color:var(--text)}
+.setting-input:focus{border-color:var(--accent)}
+.drawer-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:7px;font-family:inherit;font-size:.8375rem;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-primary:hover{background:#1558d6}
+.btn-secondary{background:var(--white);color:var(--text);border-color:var(--border2)}.btn-secondary:hover{background:var(--off)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <div class="nav-logo">FS</div>
+    <div class="nav-name">Flow-Sync AI</div>
+    <div class="nav-pill"><span class="live-dot"></span>Live</div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="openSettings()">⋮ Settings</button>
+    <a class="nav-btn" href="/client">Client Portal</a>
+    <button class="nav-btn" onclick="changeSource()">↩ Change Sources</button>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Detection Tally</div>
+      <div class="stat-card">
+        <div class="stat-cat"><span class="cat-dot" style="background:#d92d20"></span>Emergency</div>
+        <div class="stat-count" id="cnt-emergency">0</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" id="bar-emergency" style="background:#d92d20"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-cat"><span class="cat-dot" style="background:#b54708"></span>Logistics</div>
+        <div class="stat-count" id="cnt-logistics">0</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" id="bar-logistics" style="background:#f79009"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-cat"><span class="cat-dot" style="background:#1d6aff"></span>Public Transport</div>
+        <div class="stat-count" id="cnt-transport">0</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" id="bar-transport" style="background:#1d6aff"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-cat"><span class="cat-dot" style="background:#039855"></span>Private Vehicles</div>
+        <div class="stat-count" id="cnt-personal">0</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" id="bar-personal" style="background:#039855"></div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-divider"></div>
+    <div class="total-row">
+      <div class="total-label">Total Detected</div>
+      <div class="total-value" id="cnt-total">0</div>
+    </div>
+    <div style="padding:0 16px 8px">
+      <div id="global-density" class="density-badge density-low">Low Traffic</div>
+    </div>
+
+    <div class="sidebar-divider" style="margin-top:auto"></div>
+    <div style="padding:14px 16px">
+      <div class="sidebar-label" style="margin-bottom:8px">Legend</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--text2)">
+          <span style="display:inline-block;width:16px;height:3px;background:#d92d20;border-radius:2px"></span>Emergency
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--text2)">
+          <span style="display:inline-block;width:16px;height:3px;background:#f79009;border-radius:2px"></span>Logistics
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--text2)">
+          <span style="display:inline-block;width:16px;height:3px;background:#1d6aff;border-radius:2px"></span>Public Transport
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--text2)">
+          <span style="display:inline-block;width:16px;height:3px;background:#039855;border-radius:2px"></span>Private Vehicles
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="grid-header">
+      <div class="grid-title">Live Camera Feeds</div>
+      <div class="page-nav">
+        <button class="page-btn" id="prev-btn" onclick="changePage(-1)" disabled>‹</button>
+        <span id="page-label">Page 1</span>
+        <button class="page-btn" id="next-btn" onclick="changePage(1)" disabled>›</button>
+      </div>
+    </div>
+    <div class="feed-grid" id="feed-grid">
+      <!-- populated by JS -->
+    </div>
+  </main>
+</div>
+
+<!-- ── SETTINGS DRAWER ── -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeSettings()"></div>
+<div class="drawer" id="settings-drawer">
+  <div class="drawer-header">
+    <div class="drawer-title">Detection Settings</div>
+    <button class="drawer-close" onclick="closeSettings()">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="drawer-section-title">Confidence Thresholds</div>
+      <div class="setting-row">
+        <div><div class="setting-label">Car / Motorcycle</div><div class="setting-sub">Min confidence to count as private vehicle</div></div>
+        <input class="setting-input" type="number" id="s-car-conf" step="0.05" min="0.1" max="0.95"/>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Bus</div><div class="setting-sub">Min confidence for public transport</div></div>
+        <input class="setting-input" type="number" id="s-bus-conf" step="0.05" min="0.1" max="0.95"/>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Truck</div><div class="setting-sub">Min confidence for logistics vehicles</div></div>
+        <input class="setting-input" type="number" id="s-truck-conf" step="0.05" min="0.1" max="0.95"/>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">Detection Behaviour</div>
+      <div class="setting-row">
+        <div><div class="setting-label">Max Box Size</div><div class="setting-sub">Ignore detections larger than X% of frame (0–1)</div></div>
+        <input class="setting-input" type="number" id="s-box-ratio" step="0.05" min="0.1" max="1"/>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Inference Size</div><div class="setting-sub">YOLO image size (320 / 480 / 640)</div></div>
+        <input class="setting-input" type="number" id="s-imgsz" step="32" min="320" max="1280"/>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">Traffic Thresholds</div>
+      <div class="setting-row">
+        <div><div class="setting-label">Low → Moderate</div><div class="setting-sub">Vehicle count cutoff</div></div>
+        <input class="setting-input" type="number" id="s-low-thr" step="1" min="1"/>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Moderate → High</div><div class="setting-sub">Vehicle count cutoff</div></div>
+        <input class="setting-input" type="number" id="s-high-thr" step="1" min="1"/>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+    <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
+  </div>
+</div>
+
+<script>
+let allFeeds = [];
+let currentPage = 0;
+const PER_PAGE = 4;
+
+// ── Pagination ─────────────────────────────────────────────────────────────
+function changePage(dir) {
+  const maxPage = Math.ceil(allFeeds.length / PER_PAGE) - 1;
+  currentPage = Math.max(0, Math.min(maxPage, currentPage + dir));
+  renderGrid();
+}
+
+function renderGrid() {
+  const start = currentPage * PER_PAGE;
+  const page  = allFeeds.slice(start, start + PER_PAGE);
+  const maxPage = Math.max(0, Math.ceil(allFeeds.length / PER_PAGE) - 1);
+
+  document.getElementById('page-label').textContent =
+    allFeeds.length > PER_PAGE ? `Page ${currentPage+1} of ${maxPage+1}` : '';
+  document.getElementById('prev-btn').disabled = currentPage === 0;
+  document.getElementById('next-btn').disabled = currentPage >= maxPage || allFeeds.length <= PER_PAGE;
+
+  const grid = document.getElementById('feed-grid');
+  if (!page.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 0;color:var(--text2)">
+      No feeds configured. <a href="/setup" style="color:var(--accent)">Add sources →</a></div>`;
+    return;
+  }
+
+  grid.innerHTML = page.map(f => `
+    <div class="feed-card">
+      <div class="feed-card-header">
+        <div class="feed-card-title">
+          <span class="conn-dot ${f.connected ? 'conn-ok' : 'conn-err'}"></span>
+          ${f.label}
+        </div>
+        <div class="feed-card-meta">${f.route_name} · P${f.priority}</div>
+      </div>
+      <img class="feed-video" src="/video_feed/${f.id}" alt="${f.label}"/>
+      <div class="feed-card-footer">
+        <div class="feed-counts">
+          <div class="feed-count-item"><span class="feed-count-dot" style="background:#d92d20"></span><span class="feed-count-val" id="fc-e-${f.id}">0</span></div>
+          <div class="feed-count-item"><span class="feed-count-dot" style="background:#f79009"></span><span class="feed-count-val" id="fc-l-${f.id}">0</span></div>
+          <div class="feed-count-item"><span class="feed-count-dot" style="background:#1d6aff"></span><span class="feed-count-val" id="fc-t-${f.id}">0</span></div>
+          <div class="feed-count-item"><span class="feed-count-dot" style="background:#039855"></span><span class="feed-count-val" id="fc-p-${f.id}">0</span></div>
+        </div>
+        <div class="density-badge density-${(f.density||'low').toLowerCase()}" id="fd-${f.id}">${f.density||'Low'}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Stats polling ──────────────────────────────────────────────────────────
+async function fetchStats() {
+  try {
+    const res  = await fetch('/stats');
+    const data = await res.json();
+
+    if (!data.ready) { window.location.href = '/setup'; return; }
+
+    allFeeds = data.feeds;
+
+    // Global sidebar totals
+    const totals = {emergency:0, logistics:0, transport:0, personal:0};
+    allFeeds.forEach(f => {
+      Object.keys(totals).forEach(k => totals[k] += (f.counts[k]||0));
+      // Update per-feed footer counts if card is rendered
+      const fid = f.id;
+      const eEl = document.getElementById('fc-e-'+fid);
+      if (eEl) {
+        eEl.textContent = f.counts.emergency||0;
+        document.getElementById('fc-l-'+fid).textContent = f.counts.logistics||0;
+        document.getElementById('fc-t-'+fid).textContent = f.counts.transport||0;
+        document.getElementById('fc-p-'+fid).textContent = f.counts.personal||0;
+        const db = document.getElementById('fd-'+fid);
+        if (db) { db.textContent = f.density; db.className = `density-badge density-${f.density.toLowerCase()}`; }
+      }
+    });
+
+    ['emergency','logistics','transport','personal'].forEach(k => {
+      document.getElementById('cnt-'+k).textContent = totals[k];
+      const max = 20;
+      document.getElementById('bar-'+k).style.width = Math.min(100, totals[k]/max*100)+'%';
+    });
+    const gt = data.global_total;
+    document.getElementById('cnt-total').textContent = gt;
+    const gd = document.getElementById('global-density');
+    gd.textContent = data.global_density + ' Traffic';
+    gd.className = `density-badge density-${data.global_density.toLowerCase()}`;
+
+    // Re-render grid only if feed count changed (avoids video flicker)
+    const renderedCount = document.getElementById('feed-grid').querySelectorAll('.feed-card').length;
+    const pageFeeds = allFeeds.slice(currentPage*PER_PAGE, currentPage*PER_PAGE+PER_PAGE);
+    if (renderedCount !== pageFeeds.length) renderGrid();
+
+  } catch(e) {}
+}
+
+fetchStats();
+setInterval(fetchStats, 1200);
+
+// ── Settings ───────────────────────────────────────────────────────────────
+async function openSettings() {
+  const res  = await fetch('/api/settings');
+  const data = await res.json();
+  document.getElementById('s-car-conf').value  = data.car_conf;
+  document.getElementById('s-bus-conf').value  = data.bus_conf;
+  document.getElementById('s-truck-conf').value= data.truck_conf;
+  document.getElementById('s-box-ratio').value = data.max_box_ratio;
+  document.getElementById('s-imgsz').value     = data.imgsz;
+  document.getElementById('s-low-thr').value   = data.low_threshold;
+  document.getElementById('s-high-thr').value  = data.high_threshold;
+  document.getElementById('settings-drawer').classList.add('open');
+  document.getElementById('drawer-overlay').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settings-drawer').classList.remove('open');
+  document.getElementById('drawer-overlay').classList.remove('open');
+}
+async function saveSettings() {
+  const payload = {
+    car_conf:       parseFloat(document.getElementById('s-car-conf').value),
+    moto_conf:      parseFloat(document.getElementById('s-car-conf').value),
+    bus_conf:       parseFloat(document.getElementById('s-bus-conf').value),
+    truck_conf:     parseFloat(document.getElementById('s-truck-conf').value),
+    max_box_ratio:  parseFloat(document.getElementById('s-box-ratio').value),
+    imgsz:          parseInt(document.getElementById('s-imgsz').value),
+    low_threshold:  parseInt(document.getElementById('s-low-thr').value),
+    high_threshold: parseInt(document.getElementById('s-high-thr').value),
+  };
+  await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  closeSettings();
+}
+
+async function changeSource() {
+  await fetch('/api/reset',{method:'POST'});
+  window.location.href='/setup';
+}
+</script>
+</body>
+</html>

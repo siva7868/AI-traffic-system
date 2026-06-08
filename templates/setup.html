@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Flow-Sync AI — Setup</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --white:#ffffff; --off:#f7f8fa; --border:#e4e7ec; --border2:#d0d5dd;
+  --text:#101828; --text2:#475467; --text3:#98a2b3;
+  --accent:#1d6aff; --accent-light:#eff4ff; --accent-dark:#1558d6;
+  --green:#039855; --green-light:#ecfdf3;
+  --red:#d92d20; --red-light:#fff1f0;
+  --orange:#b54708; --orange-light:#fffaeb;
+  --radius:10px; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06);
+  --shadow-md:0 4px 8px -2px rgba(16,24,40,.08),0 2px 4px -2px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 24px -4px rgba(16,24,40,.1),0 4px 8px -2px rgba(16,24,40,.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* NAV */
+nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem;flex-shrink:0}
+.nav-name{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--text)}
+.nav-sub{font-size:.72rem;color:var(--text3);margin-top:1px}
+
+/* MAIN LAYOUT */
+.page{max-width:960px;margin:0 auto;padding:40px 24px 80px;width:100%}
+.page-header{margin-bottom:36px}
+.page-title{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--text);margin-bottom:6px}
+.page-desc{font-size:.95rem;color:var(--text2);line-height:1.6;max-width:560px}
+
+/* TABS */
+.tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;width:fit-content;margin-bottom:32px;background:var(--white)}
+.tab{padding:10px 24px;font-size:.875rem;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all .15s;display:flex;align-items:center;gap:8px}
+.tab:not(:last-child){border-right:1px solid var(--border)}
+.tab.active{background:var(--accent);color:#fff}
+.tab-badge{font-size:.65rem;background:rgba(255,255,255,.25);padding:2px 6px;border-radius:20px;font-weight:600}
+.tab.active .tab-badge{background:rgba(255,255,255,.3)}
+.tab:not(.active) .tab-badge{background:var(--accent-light);color:var(--accent)}
+
+/* PANEL */
+.panel{display:none}.panel.active{display:block}
+
+/* NOTICE BANNER */
+.notice{background:var(--accent-light);border:1px solid #c7d7fe;border-radius:var(--radius);padding:12px 16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:24px}
+.notice-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.notice-text{font-size:.83rem;color:#3538cd;line-height:1.5}
+.notice-text strong{font-weight:600}
+
+/* CARD */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:.9375rem;font-weight:600;color:var(--text)}
+.card-body{padding:24px}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.single{grid-template-columns:1fr}
+.field label{display:block;font-size:.8rem;font-weight:500;color:var(--text2);margin-bottom:6px}
+.field input,.field select{width:100%;padding:10px 14px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:.875rem;color:var(--text);background:var(--white);outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,106,255,.1)}
+.field input::placeholder{color:var(--text3)}
+.field-hint{font-size:.75rem;color:var(--text3);margin-top:5px}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border)}
+.toggle-label{font-size:.875rem;font-weight:500;color:var(--text)}
+.toggle-sub{font-size:.78rem;color:var(--text2);margin-top:2px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:#d0d5dd;border-radius:12px;cursor:pointer;transition:background .2s}
+.toggle input:checked+.toggle-track{background:var(--accent)}
+.toggle-track::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-track::before{transform:translateX(20px)}
+
+/* Priority select */
+.priority-pills{display:flex;gap:8px;flex-wrap:wrap}
+.prio-pill{padding:6px 14px;border:1px solid var(--border2);border-radius:20px;font-size:.8rem;font-weight:500;cursor:pointer;color:var(--text2);transition:all .15s;background:var(--white)}
+.prio-pill.selected{border-color:var(--accent);background:var(--accent-light);color:var(--accent)}
+
+/* Upload */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius);padding:36px 24px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--white)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:var(--accent-light)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.upload-icon{font-size:2.2rem;display:block;margin-bottom:12px}
+.upload-main{font-weight:500;font-size:.9375rem;color:var(--text);margin-bottom:4px}
+.upload-sub{font-size:.8rem;color:var(--text2)}
+.file-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:var(--green-light);border:1px solid #a9efc5;border-radius:20px;font-size:.78rem;color:var(--green);font-weight:500;margin-top:12px}
+
+/* Feed list */
+.feed-list{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.feed-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white)}
+.feed-status{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.feed-status.live{background:var(--green)}
+.feed-status.file{background:var(--orange)}
+.feed-info{flex:1;min-width:0}
+.feed-name{font-size:.875rem;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-meta{font-size:.75rem;color:var(--text2);margin-top:2px}
+.feed-badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:500}
+.badge-primary{background:var(--accent-light);color:var(--accent)}
+.badge-prio{background:var(--off);color:var(--text2);border:1px solid var(--border)}
+.feed-remove{width:28px;height:28px;border:none;background:transparent;cursor:pointer;color:var(--text3);font-size:1rem;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.feed-remove:hover{background:var(--red-light);color:var(--red)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:8px;font-family:inherit;font-size:.875rem;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-secondary{background:var(--white);color:var(--text);border-color:var(--border2)}
+.btn-secondary:hover{background:var(--off)}
+.btn-full{width:100%}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn-add{background:var(--off);border:1px dashed var(--border2);color:var(--text2);width:100%;padding:10px;border-radius:8px;font-family:inherit;font-size:.83rem;cursor:pointer;transition:all .15s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+
+/* Progress */
+.progress-wrap{height:4px;background:var(--border);border-radius:2px;margin-top:12px;overflow:hidden;display:none}
+.progress-wrap.show{display:block}
+.progress-fill{height:100%;width:0;background:var(--accent);transition:width .3s}
+
+/* Status */
+.status-msg{display:none;padding:10px 14px;border-radius:8px;font-size:.83rem;margin-top:10px;align-items:center;gap:8px}
+.status-msg.show{display:flex}
+.status-msg.loading{background:var(--accent-light);color:#3538cd;border:1px solid #c7d7fe}
+.status-msg.error{background:var(--red-light);color:var(--red);border:1px solid #fecdc9}
+.status-msg.success{background:var(--green-light);color:var(--green);border:1px solid #a9efc5}
+.spin{animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Quick examples */
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.example-chip{padding:4px 10px;background:var(--off);border:1px solid var(--border);border-radius:6px;font-size:.75rem;color:var(--text2);cursor:pointer;transition:all .15s}
+.example-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+
+/* Bottom action bar */
+.action-bar{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:50}
+.action-count{font-size:.875rem;color:var(--text2)}
+.action-count strong{color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">FS</div>
+    <div>
+      <div class="nav-name">Flow-Sync AI</div>
+      <div class="nav-sub">Traffic Intelligence Platform</div>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Configure Your Sources</h1>
+    <p class="page-desc">Add your CCTV camera feeds or upload test videos. Each feed maps to a named route for intelligent traffic allocation.</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-cam" onclick="switchTab('cam')">
+      📡 CCTV Cameras <span class="tab-badge" id="cam-count">0</span>
+    </button>
+    <button class="tab" id="tab-video" onclick="switchTab('video')">
+      🎬 Test Video <span class="tab-badge" id="vid-count">0</span>
+    </button>
+  </div>
+
+  <!-- ── CAMERA PANEL ── -->
+  <div class="panel active" id="panel-cam">
+    <div class="notice">
+      <span class="notice-icon">📡</span>
+      <div class="notice-text"><strong>Primary Mode.</strong> Connect your CCTV cameras via RTSP or HTTP stream URLs. Each camera monitors one named route in your network.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Add Camera Feed</span>
+      </div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="field">
+            <label>Stream URL *</label>
+            <input type="text" id="cam-source" placeholder="rtsp://admin:pass@192.168.1.64:554/stream1"/>
+            <div class="examples">
+              <span class="example-chip" onclick="fillCam('rtsp://admin:admin@192.168.1.64:554/stream1')">Hikvision</span>
+              <span class="example-chip" onclick="fillCam('rtsp://admin:admin@192.168.1.64:554/cam/realmonitor?channel=1')">Dahua</span>
+              <span class="example-chip" onclick="fillCam('http://192.168.1.64:8080/video')">HTTP Cam</span>
+              <span class="example-chip" onclick="fillCam('0')">USB Webcam</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Camera Label</label>
+            <input type="text" id="cam-label" placeholder="e.g. Junction A — North"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Route Name *</label>
+            <input type="text" id="cam-route" placeholder="e.g. NH-48 Bypass"/>
+            <div class="field-hint">This name appears in the client portal route assignments</div>
+          </div>
+          <div class="field">
+            <label>Priority (1 = Highest)</label>
+            <div class="priority-pills" id="cam-priority-pills">
+              <span class="prio-pill selected" data-val="1" onclick="selectPrio('cam',1)">1st</span>
+              <span class="prio-pill" data-val="2" onclick="selectPrio('cam',2)">2nd</span>
+              <span class="prio-pill" data-val="3" onclick="selectPrio('cam',3)">3rd</span>
+              <span class="prio-pill" data-val="4" onclick="selectPrio('cam',4)">4th</span>
+            </div>
+            <div class="field-hint">Used when re-routing due to congestion or road works</div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Primary Route</div>
+            <div class="toggle-sub">Enable to track vehicles entering this route. Client portal shows allocations for vehicles on primary routes.</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="cam-primary"/><span class="toggle-track"></span></label>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="addCamera()">+ Add Camera</button>
+        <div class="progress-wrap" id="cam-progress"><div class="progress-fill" id="cam-progress-fill"></div></div>
+        <div class="status-msg" id="cam-status"></div>
+      </div>
+    </div>
+
+    <div class="feed-list" id="cam-feed-list"></div>
+  </div>
+
+  <!-- ── VIDEO PANEL ── -->
+  <div class="panel" id="panel-video">
+    <div class="notice" style="background:#fffaeb;border-color:#fec84b">
+      <span class="notice-icon">⚠️</span>
+      <div class="notice-text" style="color:var(--orange)"><strong>For Testing Only.</strong> Upload local video files to test the detection pipeline before connecting live cameras. Results may not reflect real-world traffic conditions.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Upload Test Video</span>
+      </div>
+      <div class="card-body">
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="vid-file" accept="video/mp4,video/avi,video/*" onchange="onFileSelected(this)"/>
+          <span class="upload-icon">🎬</span>
+          <div class="upload-main">Drop video file here or click to browse</div>
+          <div class="upload-sub">MP4, AVI, MOV — max 500 MB</div>
+          <div id="file-chip-wrap"></div>
+        </div>
+
+        <div class="form-row" style="margin-top:16px">
+          <div class="field">
+            <label>Video Label</label>
+            <input type="text" id="vid-label" placeholder="e.g. Test — Highway footage"/>
+          </div>
+          <div class="field">
+            <label>Route Name *</label>
+            <input type="text" id="vid-route" placeholder="e.g. Ring Road East"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Priority (1 = Highest)</label>
+            <div class="priority-pills" id="vid-priority-pills">
+              <span class="prio-pill selected" data-val="1" onclick="selectPrio('vid',1)">1st</span>
+              <span class="prio-pill" data-val="2" onclick="selectPrio('vid',2)">2nd</span>
+              <span class="prio-pill" data-val="3" onclick="selectPrio('vid',3)">3rd</span>
+              <span class="prio-pill" data-val="4" onclick="selectPrio('vid',4)">4th</span>
+            </div>
+          </div>
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:26px">
+              <div>
+                <div style="font-size:.875rem;font-weight:500;color:var(--text)">Primary Route</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="vid-primary"/><span class="toggle-track"></span></label>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="vid-add-btn" onclick="addVideo()" disabled>+ Add Test Video</button>
+        <div class="progress-wrap" id="vid-progress"><div class="progress-fill" id="vid-progress-fill"></div></div>
+        <div class="status-msg" id="vid-status"></div>
+      </div>
+    </div>
+
+    <div class="feed-list" id="vid-feed-list"></div>
+  </div>
+</div>
+
+<!-- BOTTOM ACTION BAR -->
+<div class="action-bar">
+  <div class="action-count">
+    <strong id="total-feed-count">0</strong> source(s) configured
+  </div>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-secondary" onclick="window.location.href='/setup'">Clear All</button>
+    <button class="btn btn-primary" id="launch-btn" disabled onclick="launch()">Launch Dashboard →</button>
+  </div>
+</div>
+
+<script>
+let camPrio = 1, vidPrio = 1;
+let selectedFile = null;
+let localFeeds = [];  // {id, label, route_name, is_primary, priority, type}
+
+function switchTab(t) {
+  ['cam','video'].forEach(x => {
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+    document.getElementById('panel-'+x).classList.toggle('active', x===t);
+  });
+}
+
+function selectPrio(prefix, val) {
+  const id = prefix==='cam' ? 'cam-priority-pills' : 'vid-priority-pills';
+  document.querySelectorAll('#'+id+' .prio-pill').forEach(p => {
+    p.classList.toggle('selected', parseInt(p.dataset.val)===val);
+  });
+  if(prefix==='cam') camPrio=val; else vidPrio=val;
+}
+
+function fillCam(v) { document.getElementById('cam-source').value=v; document.getElementById('cam-source').focus(); }
+
+/* Upload */
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', ()=>zone.classList.remove('dragover'));
+zone.addEventListener('drop', e=>{ e.preventDefault(); zone.classList.remove('dragover'); applyFile(e.dataTransfer.files[0]); });
+
+function onFileSelected(input){ if(input.files[0]) applyFile(input.files[0]); }
+function applyFile(f){
+  selectedFile=f;
+  const w=document.getElementById('file-chip-wrap');
+  w.innerHTML=`<div class="file-chip">✓ ${f.name} (${(f.size/1024/1024).toFixed(1)} MB)</div>`;
+  document.getElementById('vid-add-btn').disabled=false;
+}
+
+/* Add camera */
+async function addCamera(){
+  const source=document.getElementById('cam-source').value.trim();
+  const label=document.getElementById('cam-label').value.trim()||source;
+  const route=document.getElementById('cam-route').value.trim();
+  const isPrimary=document.getElementById('cam-primary').checked;
+  if(!source){ showStatus('cam','error','Enter a stream URL'); return; }
+  if(!route){  showStatus('cam','error','Enter a route name'); return; }
+  showStatus('cam','loading','<span class="spin">⟳</span> Connecting…');
+  try{
+    const res=await fetch('/api/feeds/add_camera',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({source,label,route_name:route,is_primary:isPrimary,priority:camPrio})});
+    const d=await res.json();
+    if(d.ok){
+      showStatus('cam','success',`✓ Added: ${d.label}`);
+      localFeeds.push({id:d.id,label:d.label,route:route,isPrimary,prio:camPrio,type:'cam'});
+      renderFeedList(); clearCamForm();
+    } else { showStatus('cam','error',d.error||'Failed'); }
+  } catch(e){ showStatus('cam','error','Network error'); }
+}
+
+/* Add video */
+async function addVideo(){
+  if(!selectedFile){ showStatus('vid','error','Select a video file'); return; }
+  const label=document.getElementById('vid-label').value.trim()||selectedFile.name;
+  const route=document.getElementById('vid-route').value.trim();
+  const isPrimary=document.getElementById('vid-primary').checked;
+  if(!route){ showStatus('vid','error','Enter a route name'); return; }
+  showStatus('vid','loading','<span class="spin">⟳</span> Uploading…');
+  const form=new FormData();
+  form.append('video',selectedFile);
+  form.append('label',label);
+  form.append('route_name',route);
+  form.append('is_primary',isPrimary);
+  form.append('priority',vidPrio);
+  const xhr=new XMLHttpRequest();
+  xhr.open('POST','/api/feeds/add_video');
+  xhr.upload.onprogress=e=>{
+    if(e.lengthComputable){
+      const p=Math.round(e.loaded/e.total*100);
+      setProgress('vid',p);
+      showStatus('vid','loading',`<span class="spin">⟳</span> Uploading… ${p}%`);
+    }
+  };
+  xhr.onload=()=>{
+    try{
+      const d=JSON.parse(xhr.responseText);
+      if(d.ok){
+        showStatus('vid','success',`✓ Added: ${d.label}`);
+        localFeeds.push({id:d.id,label:d.label,route,isPrimary,prio:vidPrio,type:'vid'});
+        renderFeedList(); clearVidForm();
+      } else { showStatus('vid','error',d.error||'Upload failed'); }
+    } catch{ showStatus('vid','error','Server error'); }
+  };
+  xhr.onerror=()=>showStatus('vid','error','Network error');
+  xhr.send(form);
+}
+
+async function removeFeed(id){
+  await fetch(`/api/feeds/${id}`,{method:'DELETE'});
+  localFeeds=localFeeds.filter(f=>f.id!==id);
+  renderFeedList();
+}
+
+function renderFeedList(){
+  const camFeeds=localFeeds.filter(f=>f.type==='cam');
+  const vidFeeds=localFeeds.filter(f=>f.type==='vid');
+  renderList('cam-feed-list',camFeeds,'cam');
+  renderList('vid-feed-list',vidFeeds,'vid');
+  document.getElementById('cam-count').textContent=camFeeds.length;
+  document.getElementById('vid-count').textContent=vidFeeds.length;
+  const total=localFeeds.length;
+  document.getElementById('total-feed-count').textContent=total;
+  document.getElementById('launch-btn').disabled=total===0;
+}
+
+function renderList(elId, items, type){
+  const el=document.getElementById(elId);
+  if(!items.length){ el.innerHTML=''; return; }
+  el.innerHTML=items.map(f=>`
+    <div class="feed-item">
+      <div class="feed-status ${type==='cam'?'live':'file'}"></div>
+      <div class="feed-info">
+        <div class="feed-name">${f.label}</div>
+        <div class="feed-meta">Route: <strong>${f.route}</strong> · Priority ${f.prio}</div>
+      </div>
+      <div class="feed-badges">
+        ${f.isPrimary?'<span class="badge badge-primary">Primary</span>':''}
+        <span class="badge badge-prio">P${f.prio}</span>
+      </div>
+      <button class="feed-remove" onclick="removeFeed('${f.id}')" title="Remove">✕</button>
+    </div>`).join('');
+}
+
+function clearCamForm(){
+  document.getElementById('cam-source').value='';
+  document.getElementById('cam-label').value='';
+  document.getElementById('cam-route').value='';
+  document.getElementById('cam-primary').checked=false;
+}
+function clearVidForm(){
+  selectedFile=null;
+  document.getElementById('vid-label').value='';
+  document.getElementById('vid-route').value='';
+  document.getElementById('vid-primary').checked=false;
+  document.getElementById('file-chip-wrap').innerHTML='';
+  document.getElementById('vid-add-btn').disabled=true;
+}
+
+function showStatus(prefix, type, html){
+  const el=document.getElementById(prefix+'-status');
+  el.className=`status-msg show ${type}`;
+  el.innerHTML=html;
+}
+function setProgress(prefix, pct){
+  document.getElementById(prefix+'-progress').classList.add('show');
+  document.getElementById(prefix+'-progress-fill').style.width=pct+'%';
+}
+
+function launch(){ window.location.href='/'; }
+
+document.getElementById('cam-source').addEventListener('keydown',e=>{if(e.key==='Enter')addCamera();});
+</script>
+</body>
+</html>
